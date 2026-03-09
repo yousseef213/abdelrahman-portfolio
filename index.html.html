@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Abdelrahman — Visual Storyteller</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --off-white: #F8F6F3;
+      --charcoal: #1A1A1A;
+      --gold: #C9A84C;
+      --gold-light: #E8D49A;
+      --gray-mid: #6B6B6B;
+      --gray-light: #E8E4DF;
+      --warm-dark: #111110;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--off-white);
+      color: var(--charcoal);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      overflow-x: hidden;
+    }
+
+    /* ─── SCROLLBAR ─── */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--off-white); }
+    ::-webkit-scrollbar-thumb { background: var(--gold); }
+
+    /* ─── NAV ─── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 28px 60px;
+      mix-blend-mode: normal;
+      transition: background 0.4s, padding 0.4s;
+    }
+    nav.scrolled {
+      background: rgba(248,246,243,0.94);
+      backdrop-filter: blur(12px);
+      padding: 18px 60px;
+      border-bottom: 1px solid var(--gray-light);
+    }
+    .nav-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.35rem;
+      font-weight: 400;
+      letter-spacing: 0.12em;
+      color: var(--off-white);
+      text-decoration: none;
+      transition: color 0.4s;
+    }
+    nav.scrolled .nav-logo { color: var(--charcoal); }
+    .nav-links { display: flex; gap: 36px; list-style: none; }
+    .nav-links a {
+      font-size: 0.78rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(248,246,243,0.85);
+      text-decoration: none;
+      transition: color 0.3s;
+    }
+    nav.scrolled .nav-links a { color: var(--gray-mid); }
+    .nav-links a:hover { color: var(--gold); }
+
+    /* ─── HERO ─── */
+    .hero {
+      position: relative;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 80px 60px;
+      overflow: hidden;
+      background: var(--warm-dark);
+    }
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background: 
+        linear-gradient(160deg, rgba(201,168,76,0.08) 0%, transparent 50%),
+        linear-gradient(to top, rgba(17,17,16,0.85) 0%, rgba(17,17,16,0.3) 60%, transparent 100%);
+      z-index: 1;
+    }
+    /* Simulated film-grain */
+    .hero-bg::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      opacity: 0.35;
+      z-index: 2;
+    }
+    /* Placeholder image grid simulating photography */
+    .hero-image-grid {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 3px;
+      opacity: 0.55;
+    }
+    .hero-image-grid div {
+      background: #222;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-image-grid div:nth-child(1) { background: linear-gradient(135deg, #2a2218 0%, #3d3020 100%); }
+    .hero-image-grid div:nth-child(2) { background: linear-gradient(135deg, #1e1e1e 0%, #2d2d2d 100%); }
+    .hero-image-grid div:nth-child(3) { background: linear-gradient(135deg, #1a1812 0%, #2e2718 100%); grid-row: span 2; }
+    .hero-image-grid div:nth-child(4) { background: linear-gradient(135deg, #252015 0%, #3a3020 100%); }
+    .hero-image-grid div:nth-child(5) { background: linear-gradient(135deg, #1c1c1c 0%, #282828 100%); }
+    .hero-image-grid div::after {
+      content: '[ photo ]';
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      color: rgba(201,168,76,0.2);
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 3;
+    }
+    .hero-eyebrow {
+      font-size: 0.72rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 20px;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.3s forwards;
+    }
+    .hero-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(4rem, 10vw, 9rem);
+      font-weight: 300;
+      line-height: 0.9;
+      color: var(--off-white);
+      letter-spacing: -0.02em;
+      opacity: 0;
+      animation: fadeUp 0.9s 0.5s forwards;
+    }
+    .hero-title em {
+      font-style: italic;
+      color: var(--gold-light);
+    }
+    .hero-sub {
+      margin-top: 28px;
+      font-size: 0.85rem;
+      letter-spacing: 0.1em;
+      color: rgba(248,246,243,0.55);
+      font-weight: 300;
+      opacity: 0;
+      animation: fadeUp 0.9s 0.7s forwards;
+    }
+    .hero-scroll {
+      position: absolute;
+      bottom: 40px;
+      right: 60px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      color: rgba(248,246,243,0.4);
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      z-index: 3;
+      opacity: 0;
+      animation: fadeIn 1s 1.2s forwards;
+    }
+    .hero-scroll .line {
+      width: 1px;
+      height: 50px;
+      background: linear-gradient(to bottom, var(--gold), transparent);
+      animation: scrollLine 2s 1.5s infinite;
+    }
+    @keyframes scrollLine {
+      0% { transform: scaleY(0); transform-origin: top; }
+      50% { transform: scaleY(1); transform-origin: top; }
+      51% { transform: scaleY(1); transform-origin: bottom; }
+      100% { transform: scaleY(0); transform-origin: bottom; }
+    }
+
+    /* ─── SECTIONS SHARED ─── */
+    section { padding: 120px 60px; }
+    .section-label {
+      font-size: 0.68rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 16px;
+    }
+    .section-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.5rem, 5vw, 4rem);
+      font-weight: 300;
+      line-height: 1.1;
+      color: var(--charcoal);
+    }
+    .section-title em { font-style: italic; color: var(--gray-mid); }
+    .divider {
+      width: 60px;
+      height: 1px;
+      background: var(--gold);
+      margin: 32px 0;
+    }
+
+    /* ─── ABOUT ─── */
+    .about {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 100px;
+      align-items: center;
+    }
+    .about-visual {
+      position: relative;
+    }
+    .about-photo-placeholder {
+      width: 100%;
+      aspect-ratio: 3/4;
+      background: linear-gradient(145deg, #e8e4df 0%, #d4cfc8 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    .about-photo-placeholder::after {
+      content: '[ portrait ]';
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      color: rgba(107,107,107,0.4);
+    }
+    .about-badge {
+      position: absolute;
+      bottom: -24px;
+      right: -24px;
+      width: 120px;
+      height: 120px;
+      background: var(--charcoal);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+    }
+    .about-badge span:first-child {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.2rem;
+      font-weight: 300;
+      color: var(--gold);
+      line-height: 1;
+    }
+    .about-badge span:last-child {
+      font-size: 0.6rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: rgba(248,246,243,0.5);
+      text-align: center;
+    }
+    .about-text p {
+      font-size: 1rem;
+      line-height: 1.9;
+      color: var(--gray-mid);
+      margin-bottom: 20px;
+    }
+    .about-text p strong { color: var(--charcoal); font-weight: 500; }
+
+    /* ─── STATS ─── */
+    .stats {
+      background: var(--charcoal);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+    }
+    .stat-item {
+      padding: 70px 40px;
+      border-right: 1px solid rgba(255,255,255,0.06);
+      text-align: center;
+      position: relative;
+    }
+    .stat-item:last-child { border-right: none; }
+    .stat-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 4rem;
+      font-weight: 300;
+      color: var(--gold);
+      line-height: 1;
+      display: block;
+    }
+    .stat-label {
+      display: block;
+      margin-top: 10px;
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: rgba(248,246,243,0.4);
+    }
+
+    /* ─── SERVICES ─── */
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2px;
+      margin-top: 60px;
+    }
+    .service-card {
+      background: #fff;
+      padding: 50px 36px;
+      border: 1px solid var(--gray-light);
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.3s, transform 0.3s;
+      cursor: default;
+    }
+    .service-card::before {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0;
+      width: 100%;
+      height: 3px;
+      background: var(--gold);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.4s;
+    }
+    .service-card:hover::before { transform: scaleX(1); }
+    .service-card:hover { transform: translateY(-4px); }
+    .service-icon {
+      font-size: 1.8rem;
+      margin-bottom: 28px;
+      display: block;
+    }
+    .service-num {
+      position: absolute;
+      top: 28px; right: 28px;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 3rem;
+      font-weight: 300;
+      color: var(--gray-light);
+      line-height: 1;
+    }
+    .service-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.5rem;
+      font-weight: 400;
+      color: var(--charcoal);
+      margin-bottom: 14px;
+      line-height: 1.2;
+    }
+    .service-desc {
+      font-size: 0.82rem;
+      line-height: 1.8;
+      color: var(--gray-mid);
+    }
+
+    /* ─── PORTFOLIO ─── */
+    .portfolio { background: var(--charcoal); }
+    .portfolio .section-label { color: var(--gold); }
+    .portfolio .section-title { color: var(--off-white); }
+    .portfolio .divider { background: rgba(201,168,76,0.5); }
+    .portfolio-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 60px;
+    }
+    .portfolio-filter {
+      display: flex;
+      gap: 20px;
+    }
+    .filter-btn {
+      font-size: 0.72rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: rgba(248,246,243,0.4);
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding-bottom: 4px;
+      border-bottom: 1px solid transparent;
+      transition: all 0.3s;
+      font-family: 'DM Sans', sans-serif;
+    }
+    .filter-btn.active, .filter-btn:hover {
+      color: var(--gold);
+      border-bottom-color: var(--gold);
+    }
+    .portfolio-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: auto;
+      gap: 4px;
+    }
+    .portfolio-item {
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      background: #1a1a1a;
+    }
+    .portfolio-item:nth-child(1) { grid-column: span 2; }
+    .portfolio-item:nth-child(4) { grid-column: span 2; }
+    .portfolio-placeholder {
+      width: 100%;
+      aspect-ratio: 4/3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: rgba(201,168,76,0.2);
+      position: relative;
+      transition: transform 0.6s;
+    }
+    .portfolio-item:nth-child(1) .portfolio-placeholder { aspect-ratio: 16/9; }
+    .portfolio-item:nth-child(4) .portfolio-placeholder { aspect-ratio: 16/9; }
+    .portfolio-placeholder::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+    }
+    .portfolio-item:nth-child(1) .portfolio-placeholder::before { background: linear-gradient(135deg, #1e1a12 0%, #2d2518 100%); }
+    .portfolio-item:nth-child(2) .portfolio-placeholder::before { background: linear-gradient(135deg, #181818 0%, #252525 100%); }
+    .portfolio-item:nth-child(3) .portfolio-placeholder::before { background: linear-gradient(145deg, #1a1a18 0%, #2a2a20 100%); }
+    .portfolio-item:nth-child(4) .portfolio-placeholder::before { background: linear-gradient(135deg, #201c12 0%, #302818 100%); }
+    .portfolio-item:nth-child(5) .portfolio-placeholder::before { background: linear-gradient(135deg, #1c1c1c 0%, #282828 100%); }
+    .portfolio-item:nth-child(6) .portfolio-placeholder::before { background: linear-gradient(135deg, #1e1a12 0%, #2e2418 100%); }
+    .portfolio-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(17,17,16,0.9) 0%, transparent 60%);
+      opacity: 0;
+      transition: opacity 0.4s;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 28px;
+    }
+    .portfolio-item:hover .portfolio-overlay { opacity: 1; }
+    .portfolio-item:hover .portfolio-placeholder { transform: scale(1.03); }
+    .portfolio-tag {
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+    .portfolio-caption {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.3rem;
+      font-weight: 300;
+      color: var(--off-white);
+    }
+
+    /* ─── SOCIAL ─── */
+    .social { background: var(--off-white); }
+    .social-header { text-align: center; margin-bottom: 70px; }
+    .social-header .divider { margin: 32px auto; }
+    .social-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    .social-card {
+      border: 1px solid var(--gray-light);
+      padding: 48px 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      text-decoration: none;
+      background: #fff;
+      transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+    .social-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--gold);
+      transform: scaleX(0);
+      transition: transform 0.4s;
+    }
+    .social-card:hover::before { transform: scaleX(1); }
+    .social-card:hover {
+      border-color: var(--gold-light);
+      transform: translateY(-6px);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.08);
+    }
+    .social-icon {
+      width: 52px;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .social-icon svg { width: 100%; height: 100%; }
+    .social-platform {
+      font-size: 0.7rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    .social-handle {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.6rem;
+      font-weight: 400;
+      color: var(--charcoal);
+      letter-spacing: 0.02em;
+    }
+    .social-followers {
+      font-size: 0.78rem;
+      color: var(--gray-mid);
+      letter-spacing: 0.05em;
+    }
+    .social-cta {
+      font-size: 0.68rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--charcoal);
+      border-bottom: 1px solid var(--gold);
+      padding-bottom: 2px;
+    }
+
+    /* ─── CONTACT ─── */
+    .contact {
+      background: var(--warm-dark);
+      text-align: center;
+      padding: 140px 60px;
+    }
+    .contact .section-label { color: var(--gold); justify-content: center; display: block; text-align: center; }
+    .contact .section-title { color: var(--off-white); text-align: center; }
+    .contact-sub {
+      margin-top: 20px;
+      font-size: 0.9rem;
+      color: rgba(248,246,243,0.45);
+      letter-spacing: 0.05em;
+    }
+    .contact .divider { margin: 36px auto; }
+    .contact-email {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.5rem, 3vw, 2.5rem);
+      font-weight: 300;
+      color: var(--off-white);
+      text-decoration: none;
+      letter-spacing: 0.04em;
+      border-bottom: 1px solid rgba(201,168,76,0.3);
+      padding-bottom: 4px;
+      transition: border-color 0.3s, color 0.3s;
+    }
+    .contact-email:hover {
+      color: var(--gold-light);
+      border-color: var(--gold);
+    }
+    .contact-info {
+      display: flex;
+      justify-content: center;
+      gap: 60px;
+      margin-top: 60px;
+    }
+    .contact-info-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: center;
+    }
+    .contact-info-item span:first-child {
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    .contact-info-item span:last-child {
+      font-size: 0.9rem;
+      color: rgba(248,246,243,0.55);
+    }
+
+    /* ─── FOOTER ─── */
+    footer {
+      background: var(--warm-dark);
+      border-top: 1px solid rgba(255,255,255,0.05);
+      padding: 32px 60px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .footer-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.1rem;
+      font-weight: 400;
+      letter-spacing: 0.12em;
+      color: rgba(248,246,243,0.5);
+    }
+    .footer-copy {
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      color: rgba(248,246,243,0.25);
+    }
+    .footer-back {
+      font-size: 0.68rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--gold);
+      text-decoration: none;
+      opacity: 0.6;
+      transition: opacity 0.3s;
+    }
+    .footer-back:hover { opacity: 1; }
+
+    /* ─── ANIMATIONS ─── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.7s, transform 0.7s;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+    .reveal-delay-4 { transition-delay: 0.4s; }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 900px) {
+      nav { padding: 22px 28px; }
+      nav.scrolled { padding: 16px 28px; }
+      section { padding: 80px 28px; }
+      .hero { padding: 60px 28px; }
+      .about { grid-template-columns: 1fr; gap: 50px; }
+      .about-visual { max-width: 360px; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .services-grid { grid-template-columns: repeat(2, 1fr); }
+      .portfolio-grid { grid-template-columns: 1fr 1fr; }
+      .portfolio-item:nth-child(1) { grid-column: span 2; }
+      .portfolio-item:nth-child(4) { grid-column: span 2; }
+      .social-cards { grid-template-columns: 1fr; max-width: 360px; }
+      .contact-info { flex-direction: column; gap: 28px; }
+      footer { flex-direction: column; gap: 16px; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav id="navbar">
+    <a class="nav-logo" href="#">ABDELRAHMAN</a>
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#services">Services</a></li>
+      <li><a href="#portfolio">Portfolio</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-image-grid">
+      <div></div><div></div><div></div><div></div><div></div>
+    </div>
+    <div class="hero-content">
+      <p class="hero-eyebrow">Visual Storyteller · Cairo, Egypt</p>
+      <h1 class="hero-title">ABDEL<br><em>RAHMAN</em></h1>
+      <p class="hero-sub">Commercial · Events · Occasions · Sessions &nbsp;—&nbsp; 10+ Years of Excellence</p>
+    </div>
+    <div class="hero-scroll">
+      <div class="line"></div>
+      <span>Scroll</span>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about" style="background: #fff;">
+    <div class="about">
+      <div class="about-visual reveal">
+        <div class="about-photo-placeholder"></div>
+        <div class="about-badge">
+          <span>10+</span>
+          <span>Years<br>behind<br>the lens</span>
+        </div>
+      </div>
+      <div class="about-text">
+        <p class="section-label reveal">About</p>
+        <h2 class="section-title reveal reveal-delay-1">Crafting moments<br>into <em>timeless</em> images.</h2>
+        <div class="divider reveal reveal-delay-2"></div>
+        <p class="reveal reveal-delay-2">
+          With over a decade behind the lens, <strong>Abdelrahman</strong> has built a reputation for capturing the essence of every story — whether it's a sweeping commercial campaign or an intimate personal session.
+        </p>
+        <p class="reveal reveal-delay-3">
+          His work blends <strong>technical precision</strong> with an artistic eye, delivering images that don't just document moments — they define them. From high-end advertising to grand celebrations, every frame is intentional.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <div class="stats">
+    <div class="stat-item reveal">
+      <span class="stat-num">10+</span>
+      <span class="stat-label">Years of Experience</span>
+    </div>
+    <div class="stat-item reveal reveal-delay-1">
+      <span class="stat-num">500+</span>
+      <span class="stat-label">Projects Delivered</span>
+    </div>
+    <div class="stat-item reveal reveal-delay-2">
+      <span class="stat-num">50+</span>
+      <span class="stat-label">Brands Served</span>
+    </div>
+    <div class="stat-item reveal reveal-delay-3">
+      <span class="stat-num">∞</span>
+      <span class="stat-label">Memories Created</span>
+    </div>
+  </div>
+
+  <!-- SERVICES -->
+  <section id="services">
+    <p class="section-label reveal">What I Do</p>
+    <h2 class="section-title reveal reveal-delay-1">Areas of <em>Expertise</em></h2>
+    <div class="divider reveal reveal-delay-2"></div>
+    <div class="services-grid">
+      <div class="service-card reveal">
+        <span class="service-num">01</span>
+        <span class="service-icon">🎬</span>
+        <h3 class="service-name">Commercials<br>& Advertising</h3>
+        <p class="service-desc">High-impact visuals crafted for brands that demand excellence. From product photography to full campaign shoots.</p>
+      </div>
+      <div class="service-card reveal reveal-delay-1">
+        <span class="service-num">02</span>
+        <span class="service-icon">🎊</span>
+        <h3 class="service-name">Events &<br>Celebrations</h3>
+        <p class="service-desc">Every celebration deserves to be remembered. Expert coverage of weddings, corporate events, and private parties.</p>
+      </div>
+      <div class="service-card reveal reveal-delay-2">
+        <span class="service-num">03</span>
+        <span class="service-icon">✨</span>
+        <h3 class="service-name">Special<br>Occasions</h3>
+        <p class="service-desc">Birthdays, engagements, graduations — milestone moments captured with care, elegance, and emotion.</p>
+      </div>
+      <div class="service-card reveal reveal-delay-3">
+        <span class="service-num">04</span>
+        <span class="service-icon">📸</span>
+        <h3 class="service-name">Portrait<br>Sessions</h3>
+        <p class="service-desc">Personal and professional portrait sessions designed to reflect your true character with confidence and authenticity.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PORTFOLIO -->
+  <section id="portfolio" class="portfolio">
+    <div class="portfolio-header">
+      <div>
+        <p class="section-label reveal">Selected Work</p>
+        <h2 class="section-title reveal reveal-delay-1">The <em>Portfolio</em></h2>
+      </div>
+      <div class="portfolio-filter reveal">
+        <button class="filter-btn active">All</button>
+        <button class="filter-btn">Commercial</button>
+        <button class="filter-btn">Events</button>
+        <button class="filter-btn">Sessions</button>
+      </div>
+    </div>
+    <div class="portfolio-grid">
+      <div class="portfolio-item reveal">
+        <div class="portfolio-placeholder">[ your photo here ]</div>
+        <div class="portfolio-overlay">
+          <span class="portfolio-tag">Commercial</span>
+          <span class="portfolio-caption">Campaign Title</span>
+        </div>
+      </div>
+      <div class="portfolio-item reveal reveal-delay-1">
+        <div class="portfolio-placeholder">[ your photo here ]</div>
+        <div class="portfolio-overlay">
+          <span class="portfolio-tag">Session</span>
+          <span class="portfolio-caption">Portrait Story</span>
+        </div>
+      </div>
+      <div class="portfolio-item reveal reveal-delay-2">
+        <div class="portfolio-placeholder">[ your photo here ]</div>
+        <div class="portfolio-overlay">
+          <span class="portfolio-tag">Event</span>
+          <span class="portfolio-caption">Celebration Night</span>
+        </div>
+      </div>
+      <div class="portfolio-item reveal reveal-delay-1">
+        <div class="portfolio-placeholder">[ your photo here ]</div>
+        <div class="portfolio-overlay">
+          <span class="portfolio-tag">Occasion</span>
+          <span class="portfolio-caption">Golden Moments</span>
+        </div>
+      </div>
+      <div class="portfolio-item reveal reveal-delay-2">
+        <div class="portfolio-placeholder">[ your photo here ]</div>
+        <div class="portfolio-overlay">
+          <span class="portfolio-tag">Commercial</span>
+          <span class="portfolio-caption">Brand Identity</span>
+        </div>
+      </div>
+      <div class="portfolio-item reveal reveal-delay-3">
+        <div class="portfolio-placeholder">[ your photo here ]</div>
+        <div class="portfolio-overlay">
+          <span class="portfolio-tag">Session</span>
+          <span class="portfolio-caption">Fine Art Series</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SOCIAL MEDIA -->
+  <section id="social" class="social">
+    <div class="social-header">
+      <p class="section-label reveal">Stay Connected</p>
+      <h2 class="section-title reveal reveal-delay-1">Follow the <em>Journey</em></h2>
+      <div class="divider reveal reveal-delay-2"></div>
+    </div>
+    <div class="social-cards">
+      <a class="social-card reveal" href="#" target="_blank">
+        <div class="social-icon">
+          <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="48" height="48" rx="12" fill="#1A1A1A"/>
+            <path d="M24 16.5C19.86 16.5 16.5 19.86 16.5 24C16.5 28.14 19.86 31.5 24 31.5C28.14 31.5 31.5 28.14 31.5 24C31.5 19.86 28.14 16.5 24 16.5ZM24 29C21.24 29 19 26.76 19 24C19 21.24 21.24 19 24 19C26.76 19 29 21.24 29 24C29 26.76 26.76 29 24 29Z" fill="#C9A84C"/>
+            <circle cx="32" cy="16" r="2" fill="#C9A84C"/>
+            <rect x="12" y="12" width="24" height="24" rx="7" stroke="#C9A84C" stroke-width="1.5" fill="none"/>
+          </svg>
+        </div>
+        <span class="social-platform">Instagram</span>
+        <span class="social-handle">@abdelrahman</span>
+        <span class="social-followers">Your photos · Your stories</span>
+        <span class="social-cta">Follow Now</span>
+      </a>
+      <a class="social-card reveal reveal-delay-1" href="#" target="_blank">
+        <div class="social-icon">
+          <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="48" height="48" rx="12" fill="#1A1A1A"/>
+            <path d="M30 12H26V28C26 29.65 24.65 31 23 31C21.35 31 20 29.65 20 28C20 26.35 21.35 25 23 25C23.35 25 23.69 25.06 24 25.17V21.09C23.68 21.04 23.34 21 23 21C19.13 21 16 24.13 16 28C16 31.87 19.13 35 23 35C26.87 35 30 31.87 30 28V20C31.34 21 32.95 21.68 34.75 21.83V17.85C32.13 17.6 30 15.06 30 12Z" fill="#C9A84C"/>
+          </svg>
+        </div>
+        <span class="social-platform">TikTok</span>
+        <span class="social-handle">@abdelrahman</span>
+        <span class="social-followers">Behind the scenes · Reels</span>
+        <span class="social-cta">Follow Now</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact" class="contact">
+    <p class="section-label reveal">Get in Touch</p>
+    <h2 class="section-title reveal reveal-delay-1">Let's Create<br><em>Together</em></h2>
+    <div class="divider reveal reveal-delay-2"></div>
+    <p class="contact-sub reveal reveal-delay-2">Available for commercial projects, events, and private sessions.</p>
+    <br><br>
+    <a class="contact-email reveal reveal-delay-3" href="mailto:hello@abdelrahman.com">hello@abdelrahman.com</a>
+    <div class="contact-info">
+      <div class="contact-info-item reveal">
+        <span>Phone</span>
+        <span>+20 · · · · · · · ·</span>
+      </div>
+      <div class="contact-info-item reveal reveal-delay-1">
+        <span>Location</span>
+        <span>Cairo, Egypt</span>
+      </div>
+      <div class="contact-info-item reveal reveal-delay-2">
+        <span>Availability</span>
+        <span>Open for Bookings</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <span class="footer-logo">ABDELRAHMAN</span>
+    <span class="footer-copy">© 2025 Abdelrahman Photography. All rights reserved.</span>
+    <a class="footer-back" href="#">Back to Top ↑</a>
+  </footer>
+
+  <script>
+    // Nav scroll effect
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      navbar.classList.toggle('scrolled', window.scrollY > 60);
+    });
+
+    // Reveal on scroll
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.12 });
+    reveals.forEach(el => observer.observe(el));
+
+    // Filter buttons
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      });
+    });
+  </script>
+</body>
+</html>
